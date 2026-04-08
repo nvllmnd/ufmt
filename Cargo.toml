@@ -1,0 +1,9 @@
+[package]
+name = "ufmt"
+authors = ["Matthew McDade <nvllmnd@pm.me>"]
+license_file = "LICENSE"
+version = "1.0.0"
+description = "a micro format! macro for no_std environments"
+edition = "2024"
+
+[dependencies]
