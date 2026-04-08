@@ -1,5 +1,12 @@
 #![no_std]
+#![cfg_attr(feature = "alloc", feature(allocator_api))]
 
+use core::fmt::Arguments;
+
+#[cfg(feature = "alloc")]
+use alloc::alloc::Allocator;
+
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
 pub const DEFAULT_FMT_CAPACITY: usize = 128;
@@ -23,11 +30,26 @@ macro_rules! format {
             s
         }
     };
+
+    (alloc $allocator:tt, $format_string:literal, $($v:tt)*) => {
+        {
+            let mut s = kos::buf::kstring::KString::new_in($allocator);
+            format_with!(s, $format_string, $($v)*);
+            s
+        }
+
+    };
     ($format_string:literal,$($v:tt)*) => {
         { $crate::format!(with_capacity ($crate::DEFAULT_FMT_CAPACITY), $format_string, $($v)*) }
     };
 
 
+}
+
+fn format_in_impl<A>(alloc: A, format_string: &str, args: Arguments<'_>)
+where
+    A: Allocator,
+{
 }
 
 #[cfg(test)]
@@ -58,5 +80,12 @@ mod tests {
 
         let s2 = format!(with_capacity 14, "format int: {}", x);
         assert_eq!(s2, "format int: 50");
+    }
+
+    #[test]
+    fn format_in_works() {
+        let arena = kos::basic::const_static::ArenaStatic::<4096>::new();
+        let x = format!(alloc arena, "{}", "asdf");
+        assert_eq!(&x, "asdf");
     }
 }

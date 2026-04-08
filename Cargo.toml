@@ -7,3 +7,8 @@ description = "a micro format! macro for no_std environments"
 edition = "2024"
 
 [dependencies]
+kos = { version = "1.0.0", git = "https://github.com/nvllmnd/kos.git"}
+
+[features]
+default = ["alloc"]
+alloc = []
