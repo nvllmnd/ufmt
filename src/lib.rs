@@ -55,9 +55,9 @@ pub const DEFAULT_FMT_CAPACITY: usize = 24;
 /// api for passing custom writers to [crate::format!]
 #[macro_export]
 macro_rules! format_with {
-    ($mut_writer:tt, $format_string:literal, $($v:tt)*) => {{
+    ($mut_writer:tt,  $($v:tt)*) => {{
         use core::fmt::Write;
-        write!(&mut $mut_writer, $format_string, $($v)*).expect("Error occured while calling fmt::Write trait interface");
+        write!(&mut $mut_writer, $($v)*).expect("Error occured while calling fmt::Write trait interface");
     }};
 }
 
@@ -101,26 +101,26 @@ macro_rules! format_with {
 ///
 #[macro_export]
 macro_rules! format {
-    (with_capacity $hint:tt, $format_string:literal, $($v:tt)*) => {
+    (with_capacity $hint:tt, $($v:tt)*) => {
 
         {
 
             let mut s = alloc::string::String::with_capacity($hint);
-            $crate::format_with!(s, $format_string, $($v)*);
+            $crate::format_with!(s, $($v)*);
             s
         }
     };
 
-    (alloc $allocator:tt, $format_string:literal, $($v:tt)*) => {
+    (alloc $allocator:tt, $($v:tt)*) => {
         {
             let mut s = kos::buf::kstring::KString::new_in($allocator);
-            format_with!(s, $format_string, $($v)*);
+            format_with!(s, $($v)*);
             s
         }
 
     };
-    ($format_string:literal,$($v:tt)*) => {
-        { $crate::format!(with_capacity ($crate::DEFAULT_FMT_CAPACITY), $format_string, $($v)*) }
+    ($($v:tt)*) => {
+        { $crate::format!(with_capacity ($crate::DEFAULT_FMT_CAPACITY), $($v)*) }
     };
 
 
@@ -132,9 +132,9 @@ macro_rules! format {
 /// Calling this is the exact same as calling [crate::format!] with the alloc syntax: format!(alloc some_allocator, "{}", "format me!");
 #[macro_export]
 macro_rules! format_in {
-    ($allocator:tt, $format_string:literal, $($v:tt)*) => {
+    ($allocator:tt, $($v:tt)*) => {
        {
-           $crate::format!(alloc $allocator, $format_string, $($v)*)
+           $crate::format!(alloc $allocator, $($v)*)
        }
     };
 }
@@ -150,6 +150,9 @@ mod tests {
         let mut ms = String::new();
         let s = format!("AYO {}", "asdf");
         assert_eq!(s, "AYO asdf");
+
+        let ss = format!("anotha one! {s}");
+        assert_eq!(ss, "anotha one! AYO asdf");
 
         let x = 50;
 
