@@ -92,7 +92,10 @@ impl Deref for Stderr {
 #[macro_export]
 macro_rules! eprint {
     ($($v:tt)*) => {{
-        write!(stderr(), "{}", "\n").expect("ufmt::io::eprint! failed to write to stderr!");
+        use core::fmt::Write;
+
+        write!($crate::io::stderr(), "{}", "\n")
+            .expect("ufmt::io::eprint! failed to write to stderr!");
     }};
 }
 /// A no_std implementation of [std::eprintln] using [libc::write]
@@ -102,13 +105,18 @@ macro_rules! eprint {
 macro_rules! eprintln {
 
     () => {{
-        eprint!("{}", "\n");
+
+
+        $crate::eprint!("{}", "\n");
 
     }};
     ($($v:tt)*) => {
+
        {
-           write!(stderr(), $($v)*).expect("ufmt::io::eprintln failed to write to stderr!");
-           eprintln!();
+           use core::fmt::Write;
+
+           write!($crate::io::stderr(), $($v)*).expect("ufmt::io::eprintln failed to write to stderr!");
+           $crate::eprintln!();
        }
     };
 }
@@ -119,7 +127,9 @@ macro_rules! eprintln {
 #[macro_export]
 macro_rules! print {
     ($($v:tt)*) => {
-        write!(stdout(), $($v)*).expect("ufmt::io::print! failed to write to stdout!");
+        use core::fmt::Write;
+
+        write!($crate::io::stdout(), $($v)*).expect("ufmt::io::print! failed to write to stdout!");
     };
 }
 
@@ -129,11 +139,13 @@ macro_rules! print {
 #[macro_export]
 macro_rules! println {
     () => {{
-        print!("{}", "\n");
+        $crate::print!("{}", "\n");
     }};
     ($($v:tt)*) => {{
-         write!(stdout(), $($v)*).expect("ufmt::io::println failed to write to stdout!");
-         println!();
+        use core::fmt::Write;
+
+         write!($crate::io::stdout(), $($v)*).expect("ufmt::io::println failed to write to stdout!");
+         $crate::println!();
     }};
 }
 
