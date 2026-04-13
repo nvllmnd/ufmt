@@ -43,6 +43,9 @@
 
 extern crate alloc;
 
+#[cfg(feature = "libc_io")]
+pub mod io;
+
 /// When using [crate::format!] without size hints or custom allocators (default, similar to [std::format!]),
 /// Each string is initialized with: [String::with_capacity] and passed this value.
 ///
@@ -125,6 +128,39 @@ macro_rules! format {
 
 }
 
+#[macro_export]
+macro_rules! format_cstr {
+
+
+    (with_capacity $hint:expr, $($v:tt)*) => {
+
+        {
+
+
+            let mut s = alloc::string::String::with_capacity($hint + 1);
+            $crate::format_with!(s, $($v)*);
+            alloc::ffi::CString::new(s)
+        }
+    };
+
+    (alloc $allocator:expr, $($v:tt)*) => {
+        {
+            let mut s = kos::buf::kstring::KString::new_in($allocator);
+            format_with!(s, $($v)*);
+            s
+        }
+
+    };
+    ($($v:tt)*) => {
+        { $crate::format!(with_capacity ($crate::DEFAULT_FMT_CAPACITY), $($v)*) }
+    };
+
+}
+
+fn fmt_cstr(st: alloc::string::String) {
+    let mut s = alloc::ffi::CString::new(st);
+}
+
 /// A more idiomatic syntax for formatting with a custom allocator.
 /// (though the allocator parameter goes first instead of last, as this is a variadic macro, so we can't put allocator as the last parameter)
 ///
@@ -173,10 +209,8 @@ mod tests {
     #[test]
     fn format_in_works() {
         use alloc::alloc::Allocator;
-        use kos::basic::const_static::ArenaStatic;
 
-        let arena = arena_static!(4096);
-        // let arena = ArenaStatic::<4096>::new();
+        let arena = kos::basic::const_static::ArenaStatic::<4096>::new();
         let x = format!(alloc arena.by_ref(), "{}", "asdf");
         assert_eq!(&x, "asdf");
 

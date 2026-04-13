@@ -7,7 +7,9 @@ description = "a micro format! macro for no_std environments"
 edition = "2024"
 
 [dependencies]
+anyhow = { version = "1.0.102", default-features = false }
 kos = { version = "1.0.0", git = "https://github.com/nvllmnd/kos.git"}
+libc = { version = "0.2.184", default-features = false, features = ["align", "const-extern-fn", "extra_traits"] }
 
 [features]
 default = ["libc_io"]
