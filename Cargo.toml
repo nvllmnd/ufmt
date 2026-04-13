@@ -2,7 +2,7 @@
 name = "ufmt"
 authors = ["Matthew McDade <nvllmnd@pm.me>"]
 license_file = "LICENSE"
-version = "1.1.1"
+version = "1.1.2"
 description = "a micro format! macro for no_std environments"
 edition = "2024"
 
@@ -10,5 +10,5 @@ edition = "2024"
 kos = { version = "1.0.0", git = "https://github.com/nvllmnd/kos.git"}
 
 [features]
-default = ["alloc"]
-alloc = []
+default = ["libc_io"]
+libc_io = []

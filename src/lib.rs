@@ -39,9 +39,8 @@
 //! `// let s = ufmt::format!(alloc (mimalloc_rust::MiMalloc), "{}", "This formatted string is allocated with MiMalloc!");`
 //!
 #![no_std]
-#![cfg_attr(feature = "alloc", feature(allocator_api))]
+#![feature(allocator_api)]
 
-#[cfg(feature = "alloc")]
 extern crate alloc;
 
 /// When using [crate::format!] without size hints or custom allocators (default, similar to [std::format!]),
@@ -55,7 +54,7 @@ pub const DEFAULT_FMT_CAPACITY: usize = 24;
 /// api for passing custom writers to [crate::format!]
 #[macro_export]
 macro_rules! format_with {
-    ($mut_writer:tt,  $($v:tt)*) => {{
+    ($mut_writer:expr,  $($v:tt)*) => {{
         use core::fmt::Write;
         write!(&mut $mut_writer, $($v)*).expect("Error occured while calling fmt::Write trait interface");
     }};
@@ -101,7 +100,7 @@ macro_rules! format_with {
 ///
 #[macro_export]
 macro_rules! format {
-    (with_capacity $hint:tt, $($v:tt)*) => {
+    (with_capacity $hint:expr, $($v:tt)*) => {
 
         {
 
@@ -111,7 +110,7 @@ macro_rules! format {
         }
     };
 
-    (alloc $allocator:tt, $($v:tt)*) => {
+    (alloc $allocator:expr, $($v:tt)*) => {
         {
             let mut s = kos::buf::kstring::KString::new_in($allocator);
             format_with!(s, $($v)*);
@@ -132,7 +131,7 @@ macro_rules! format {
 /// Calling this is the exact same as calling [crate::format!] with the alloc syntax: format!(alloc some_allocator, "{}", "format me!");
 #[macro_export]
 macro_rules! format_in {
-    ($allocator:tt, $($v:tt)*) => {
+    ($allocator:expr, $($v:tt)*) => {
        {
            $crate::format!(alloc $allocator, $($v)*)
        }
@@ -141,13 +140,13 @@ macro_rules! format_in {
 
 #[cfg(test)]
 mod tests {
-    use alloc::string::String;
+
+    use alloc::vec;
 
     use super::*;
 
     #[test]
     fn format_works() {
-        let mut ms = String::new();
         let s = format!("AYO {}", "asdf");
         assert_eq!(s, "AYO asdf");
 
@@ -173,8 +172,15 @@ mod tests {
 
     #[test]
     fn format_in_works() {
-        let arena = kos::basic::const_static::ArenaStatic::<4096>::new();
-        let x = format!(alloc arena, "{}", "asdf");
+        use alloc::alloc::Allocator;
+        use kos::basic::const_static::ArenaStatic;
+
+        let arena = arena_static!(4096);
+        // let arena = ArenaStatic::<4096>::new();
+        let x = format!(alloc arena.by_ref(), "{}", "asdf");
         assert_eq!(&x, "asdf");
+
+        let s = format!(alloc arena.by_ref(), "{x} This is a statically allocated string btw!!!");
+        assert_eq!(&s, "asdf This is a statically allocated string btw!!!");
     }
 }
